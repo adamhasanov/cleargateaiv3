@@ -39,7 +39,7 @@ const portal: PortalDictionary = {
   dashboard: {
     title: "Dashboard", greeting: "Hello, {name}", subtitle: "Your checks, plan and usage.",
     newCheck: "New check", statTotal: "Checks in total", statUsed: "Used this period", statRemaining: "Remaining", statCredits: "Paid single checks",
-    unlimited: "unlimited", freeOnce: "One-time free check", periodEnds: "Period ends {date}", planCard: "Your plan", changePlan: "Change plan",
+    unlimited: "unlimited", payPerDocument: "Pay per document", freeOnce: "One-time free check", periodEnds: "Period ends {date}", planCard: "Your plan", changePlan: "Change plan",
     recentTitle: "Recent checks", empty: "You have not run a check yet.", emptyCta: "Start your first check",
     colDate: "Date", colDocuments: "Documents", colResult: "Result", colRisk: "Risk", open: "Open",
     statusProcessing: "In progress", statusFailed: "Not completed", historyNote: "Your plan shows the last {days} days of history.",
@@ -51,7 +51,7 @@ const portal: PortalDictionary = {
     monthly: "Monthly", annual: "Annual", perMonth: "/ month", perYear: "/ year", perDocument: "/ document", priceNotSet: "Price not approved yet",
     current: "Current plan", choose: "Choose", renew: "Renew", free: "0 AZN",
     features: {
-      checksOnce: "{count} free check (one-time)", checks: "{count} document checks per month", checksUnlimited: "Unlimited checks", advisor: "AI customs advisor", noAdvisor: "No advisor",
+      checksOnce: "{count} free check (one-time)", checks: "{count} document checks per month", checksPerDocument: "Checks are paid per document", checksUnlimited: "Unlimited checks", advisor: "AI customs advisor", noAdvisor: "No advisor",
       risk: "Shipment risk score", noRisk: "No risk score", history: "{days}-day history", historyAll: "Full history",
       users: "{count} users", oneUser: "1 user", reports: "Printable report", noReports: "No report",
       support: { community: "Basic support", email: "E-mail support", priority: "Priority support", dedicated: "Dedicated support" },
@@ -111,7 +111,7 @@ const portal: PortalDictionary = {
     signInTitle: "Sign in to check documents", signInText: "Checks are saved to your account and counted against your plan's limit.",
     usageOnce: "Free check: {remaining} of {limit} left", limitTitleOnce: "Your free check has been used",
     limitTitle: "This month's checks are used up", limitText: "{used} of {limit} checks used.", buyCheck: "Buy one check",
-    upgrade: "Upgrade plan", usage: "{remaining} of {limit} checks left this period", usageUnlimited: "Unlimited plan", credits: "+ {count} paid checks",
+    upgrade: "Upgrade plan", usage: "{remaining} of {limit} checks left this period", usagePerDocument: "Each check is paid per document.", limitTitleDocument: "No paid checks left", usageUnlimited: "Unlimited plan", credits: "+ {count} paid checks",
     viewSaved: "Result saved", openInDashboard: "Open in dashboard",
   },
   samples: {
