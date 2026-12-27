@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useDemoAccount } from "@/lib/client/demo";
 import { formatDate } from "@/lib/client/format";
+import { AgentPanel } from "../check/AgentPanel";
 import { AppShell } from "../check/AppShell";
 import { ResultsView } from "../check/ResultsView";
 import { AlertCircleIcon, ArrowRightIcon, ChatIcon, PrinterIcon } from "../Icons";
@@ -58,6 +59,7 @@ function Body({ id }: { id: string }) {
         afterSummary={
           <>
             <RiskPanel risk={check.risk} />
+            <AgentPanel key={check.id} checkId={check.id} result={check.result} extractions={check.extractions} />
             <div className="result-actions no-print">
               {account.plan.advisorAccess ? (
                 <Link className="btn btn--primary btn--sm" href={`/${locale}/advisor?check=${check.id}`}>

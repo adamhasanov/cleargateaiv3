@@ -36,6 +36,17 @@ ClearGateAI checks customs trade documents **before submission**. The user uploa
 | `src/app/api/` | `extract` and `advisor` — both stateless |
 | `src/components/portal/` | Fake sign-in/sign-up pages, dashboard, plans, account, saved check + report, advisor |
 
+## Four agents
+
+| Agent | What it does | AI? | Code |
+|---|---|---|---|
+| Reader | Takes weight, quantity, price and HS code from the documents (local OCR for scans, then masking) | Yes | `src/lib/extraction/`, `src/lib/privacy/` |
+| Matcher | Compares the values with fixed rules; same input, same answer | No | `src/lib/engine/` |
+| Challenger | Reviews the Matcher's result like an inspector and lists weak points; runs automatically on a new check | Yes | `src/lib/ai/agents.ts` |
+| Fixer | Drafts a letter to the supplier on request; nothing is sent automatically | Yes | `src/lib/ai/agents.ts` |
+
+A person makes the final decision. The Challenger and Fixer get the extracted values only (no files, no file names) through `/api/agents`; they cannot change a value, a comparison or the risk score.
+
 ## MVP demo: no database, no real accounts
 
 This is an MVP simulation. **Sign in and sign up are fake**: any e-mail and password are accepted, nothing is verified, and no user data is sent to or stored on a server or in a database. The "account" (name, simulated plan, check history, advisor chats) lives only in this browser’s localStorage and can be erased from the Account page.

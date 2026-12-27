@@ -281,3 +281,11 @@
 .guest__or::before, .guest__or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .guest__hint { text-align: center; }
 .portal-empty .guest { width: min(440px, 100%); }
+
+/* Four agents */
+.agents__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
+.agent { overflow-wrap: anywhere; }
+.agent .btn { margin-top: 12px; }
+.agent__error { color: var(--red); }
+.agent__letter { width: 100%; margin-top: 12px; padding: 12px; font: inherit; font-size: 14px; color: var(--text); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); resize: vertical; }
+@media (max-width: 760px) { .agents__list { grid-template-columns: 1fr; } }

@@ -3,7 +3,8 @@ import { advisorSystemPrompt, type CheckSnapshot } from "@/lib/ai/advisor-prompt
 import { advisorConfigured, chatReply } from "@/lib/ai/chat";
 import { runCheck } from "@/lib/engine/compare";
 import { computeRiskScore } from "@/lib/engine/risk";
-import { DOCUMENT_IDS, type DocumentExtraction } from "@/lib/engine/types";
+import type { DocumentExtraction } from "@/lib/engine/types";
+import { extractionSchema } from "@/lib/server/extraction-schema";
 import { assertSameOrigin, clientIp, fail, handler, json, readJson } from "@/lib/server/http";
 import { rateLimit } from "@/lib/server/rate-limit";
 
@@ -18,24 +19,6 @@ export const maxDuration = 60;
  * the model is never told a result the rule engine did not produce.
  */
 
-const value = z.object({
-  raw: z.string().max(200),
-  number: z.number().finite().optional(),
-  unit: z.string().max(40).optional(),
-  code: z.string().max(40).optional(),
-  basis: z.enum(["gross", "net", "unspecified"]).optional(),
-});
-const outcome = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("value"), value }),
-  z.object({ status: z.literal("notFound") }),
-  z.object({ status: z.literal("notApplicable") }),
-]);
-const extraction = z.object({
-  document: z.enum(DOCUMENT_IDS),
-  readable: z.boolean(),
-  fields: z.object({ weight: outcome, quantity: outcome, price: outcome, hsCode: outcome }),
-});
-
 const schema = z.object({
   locale: z.enum(["az", "ru", "en"]),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(4000) })).min(1).max(20),
@@ -43,7 +26,7 @@ const schema = z.object({
     .object({
       createdAt: z.string().max(40),
       documentNames: z.record(z.string().max(30), z.string().max(255)).refine((r) => Object.keys(r).length <= 3),
-      extractions: z.array(extraction).length(3),
+      extractions: z.array(extractionSchema).length(3),
     })
     .nullable()
     .default(null),
