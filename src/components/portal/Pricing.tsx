@@ -6,6 +6,7 @@ import { format } from "@/i18n/config";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SINGLE_CHECK_PRICE_MINOR, getPlans, type BillingPeriod, type Plan } from "@/lib/billing/plans";
 import { updateDemoData, useDemoAccount, useMe } from "@/lib/client/demo";
+import { withSingleCheck } from "@/lib/client/demo-logic";
 import { formatMoney } from "@/lib/client/format";
 import { AppShell } from "../check/AppShell";
 import { FakeCheckout } from "./FakeCheckout";
@@ -30,7 +31,7 @@ export function Pricing() {
   }
   function paid(plan: Plan, perDocument: boolean) {
     setPending(null);
-    if (perDocument) updateDemoData((d) => ({ ...d, credits: d.credits + 1 }));
+    if (perDocument) updateDemoData(withSingleCheck);
     else updateDemoData((d) => ({ ...d, plan: plan.code }));
     setNotice(perDocument ? t.demoCreditAdded : format(t.demoPlanSet, { plan: t.names[plan.code] }));
   }
@@ -83,7 +84,7 @@ export function Pricing() {
                   {plan.code === "free" ? t.free : price ? <>{formatMoney(price, plan.currency, locale)} <small>{perDocument ? t.perDocument : period === "monthly" ? t.perMonth : t.perYear}</small></> : <small>{t.priceNotSet}</small>}
                 </p>
                 <ul className="plan__features">
-                  {feature(true, plan.monthlyCheckLimit === null ? t.features.checksUnlimited : format(plan.checkLimitPeriod === "once" ? t.features.checksOnce : t.features.checks, { count: plan.monthlyCheckLimit }))}
+                  {feature(true, plan.checkLimitPeriod === "document" ? t.features.checksPerDocument : plan.monthlyCheckLimit === null ? t.features.checksUnlimited : format(plan.checkLimitPeriod === "once" ? t.features.checksOnce : t.features.checks, { count: plan.monthlyCheckLimit }))}
                   {feature(plan.riskScoreAccess, plan.riskScoreAccess ? t.features.risk : t.features.noRisk)}
                   {feature(plan.advisorAccess, plan.advisorAccess ? t.features.advisor : t.features.noAdvisor)}
                   {feature(true, plan.historyDays === null ? t.features.historyAll : format(t.features.history, { days: plan.historyDays }))}
