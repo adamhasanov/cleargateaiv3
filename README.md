@@ -150,7 +150,7 @@ npm run build
 | `GEMINI_API_KEY` | Yes, for live checks | Free Google AI Studio key for document extraction and the advisor. Server-side only, never sent to the browser. |
 | `CLEARGATE_EXTRACTION_PROVIDER` | No | `gemini` (default) or `anthropic`. |
 | `ANTHROPIC_API_KEY` | Only with `anthropic` | Key for the Anthropic provider. |
-| `CLEARGATE_EXTRACTION_MODEL` | No | Extraction model override. Defaults: `gemini-3.8-flash` / `claude-opus-5-5`. With Gemini, other Flash models are tried if it is busy or out of quota. |
+| `CLEARGATE_EXTRACTION_MODEL` | No | Extraction model override. Defaults: `gemini-3.8-flash` / `claude-opus-5-5`. With Gemini, other Flash models are started if it fails or has not answered within 6 seconds; the first valid answer is used. |
 | `CLEARGATE_ADVISOR_PROVIDER` | No | `gemini` or `anthropic`. Default: same as extraction. |
 | `CLEARGATE_ADVISOR_MODEL` | No | Advisor model override. Defaults: `gemini-3.6-flash` (then fallbacks) / `claude-sonnet-5-5`. |
 | `TESSDATA_CACHE_DIR` | No | Cache folder for OCR language data. |
