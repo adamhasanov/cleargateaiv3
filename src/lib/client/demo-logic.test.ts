@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPlan } from "@/lib/billing/plans";
-import { fundingFor, usageFor, visibleChecks } from "./demo-logic";
+import { fundingFor, usageFor, visibleChecks, withSingleCheck } from "./demo-logic";
 
 const free = getPlan("free")!;
 const premium = getPlan("professional")!;
@@ -24,6 +24,12 @@ describe("demo plan limits (simulated, browser only)", () => {
     expect(fundingFor({ used: 1, limit: 1, remaining: 0 }, 2)).toBe("credit");
     expect(fundingFor({ used: 1, limit: 1, remaining: 0 }, 0)).toBeNull();
     expect(fundingFor({ used: 99, limit: null, remaining: null }, 0)).toBe("plan");
+  });
+
+  it("single check: Free moves to Starter and keeps an unused free check", () => {
+    expect(withSingleCheck({ plan: "free" as const, credits: 0, checks: [] })).toMatchObject({ plan: "starter", credits: 2 });
+    expect(withSingleCheck({ plan: "free" as const, credits: 0, checks: [at(2026, 0, 3)] })).toMatchObject({ plan: "starter", credits: 1 });
+    expect(withSingleCheck({ plan: "professional" as const, credits: 0, checks: [] })).toMatchObject({ plan: "professional", credits: 1 });
   });
 
   it("history window: newest first, older than the plan's days hidden", () => {

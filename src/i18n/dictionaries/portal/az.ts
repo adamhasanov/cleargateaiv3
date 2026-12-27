@@ -38,7 +38,7 @@ const portal = {
   dashboard: {
     title: "Kabinet", greeting: "Salam, {name}", subtitle: "Yoxlamalarınız, planınız və istifadəniz.",
     newCheck: "Yeni yoxlama", statTotal: "Cəmi yoxlama", statUsed: "Bu dövrdə istifadə", statRemaining: "Qalan", statCredits: "Ödənilmiş tək yoxlamalar",
-    unlimited: "limitsiz", freeOnce: "Bir dəfəlik pulsuz yoxlama", periodEnds: "Dövr {date} bitir", planCard: "Planınız", changePlan: "Planı dəyiş",
+    unlimited: "limitsiz", payPerDocument: "Sənəd üzrə ödəniş", freeOnce: "Bir dəfəlik pulsuz yoxlama", periodEnds: "Dövr {date} bitir", planCard: "Planınız", changePlan: "Planı dəyiş",
     recentTitle: "Son yoxlamalar", empty: "Hələ yoxlama etməmisiniz.", emptyCta: "İlk yoxlamanı başlat",
     colDate: "Tarix", colDocuments: "Sənədlər", colResult: "Nəticə", colRisk: "Risk", open: "Aç",
     statusProcessing: "Davam edir", statusFailed: "Tamamlanmadı", historyNote: "Planınızda son {days} günün tarixçəsi görünür.",
@@ -50,7 +50,7 @@ const portal = {
     monthly: "Aylıq", annual: "İllik", perMonth: "/ ay", perYear: "/ il", perDocument: "/ sənəd", priceNotSet: "Qiymət təsdiqlənməyib",
     current: "Hazırkı plan", choose: "Seç", renew: "Uzat", free: "0 AZN",
     features: {
-      checksOnce: "{count} pulsuz yoxlama (bir dəfə)", checks: "Ayda {count} sənəd yoxlaması", checksUnlimited: "Limitsiz yoxlama", advisor: "AI gömrük məsləhətçisi", noAdvisor: "Məsləhətçi daxil deyil",
+      checksOnce: "{count} pulsuz yoxlama (bir dəfə)", checks: "Ayda {count} sənəd yoxlaması", checksPerDocument: "Yoxlamalar sənəd üzrə ödənilir", checksUnlimited: "Limitsiz yoxlama", advisor: "AI gömrük məsləhətçisi", noAdvisor: "Məsləhətçi daxil deyil",
       risk: "Göndəriş risk balı", noRisk: "Risk balı daxil deyil", history: "{days} günlük tarixçə", historyAll: "Tam tarixçə",
       users: "{count} istifadəçi", oneUser: "1 istifadəçi", reports: "Çap üçün hesabat", noReports: "Hesabat daxil deyil",
       support: { community: "Əsas dəstək", email: "E-poçt dəstəyi", priority: "Prioritet dəstək", dedicated: "Fərdi dəstək" },
@@ -110,7 +110,7 @@ const portal = {
     signInTitle: "Yoxlama üçün daxil olun", signInText: "Yoxlamalar hesabınızda saxlanılır və planınızın limitinə görə hesablanır.",
     usageOnce: "Pulsuz yoxlama: {remaining} / {limit} qalıb", limitTitleOnce: "Pulsuz yoxlamanız istifadə olunub",
     limitTitle: "Bu ayın yoxlama limiti bitib", limitText: "{used} / {limit} yoxlama istifadə olunub.", buyCheck: "Bir yoxlama al",
-    upgrade: "Planı yüksəlt", usage: "Bu dövrdə {remaining} / {limit} yoxlama qalıb", usageUnlimited: "Limitsiz plan", credits: "+ {count} ödənilmiş yoxlama",
+    upgrade: "Planı yüksəlt", usage: "Bu dövrdə {remaining} / {limit} yoxlama qalıb", usagePerDocument: "Hər yoxlama sənəd üzrə ödənilir.", limitTitleDocument: "Ödənilmiş yoxlama qalmayıb", usageUnlimited: "Limitsiz plan", credits: "+ {count} ödənilmiş yoxlama",
     viewSaved: "Nəticə yadda saxlanıldı", openInDashboard: "Kabinetdə aç",
   },
   samples: {

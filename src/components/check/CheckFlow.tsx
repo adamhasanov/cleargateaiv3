@@ -11,6 +11,7 @@ import { newId, updateDemoData, useDemoAccount, useMe, type DemoCheck } from "@/
 import { runCheck } from "@/lib/engine/compare";
 import { computeRiskScore } from "@/lib/engine/risk";
 import { DOCUMENT_IDS, type CheckResult, type DocumentExtraction, type DocumentId } from "@/lib/engine/types";
+import { withSingleCheck } from "@/lib/client/demo-logic";
 import { SAMPLE_EXTRACTIONS } from "@/lib/sample";
 import { AlertIcon, ArrowRightIcon, CardIcon, ChatIcon, GridIcon, UserIcon } from "../Icons";
 import { FakeCheckout } from "../portal/FakeCheckout";
@@ -159,7 +160,7 @@ export function CheckFlow() {
   const [paying, setPaying] = useState(false);
   const buySingleCheck = useCallback(() => setPaying(true), []);
   const paidSingleCheck = useCallback(() => {
-    updateDemoData((d) => ({ ...d, credits: d.credits + 1 }));
+    updateDemoData(withSingleCheck);
     setBlocker(null);
     setPaying(false);
   }, []);
@@ -184,8 +185,11 @@ export function CheckFlow() {
 
   const usage = demo?.usage;
   const once = demo?.plan.checkLimitPeriod === "once";
+  const perDocument = demo?.plan.checkLimitPeriod === "document";
   const usageLine = !demo
     ? null
+    : perDocument
+      ? p.flow.usagePerDocument
     : usage!.limit === null
       ? p.flow.usageUnlimited
       : format(once ? p.flow.usageOnce : p.flow.usage, { remaining: usage!.remaining ?? 0, limit: usage!.limit });
@@ -207,8 +211,8 @@ export function CheckFlow() {
               <div>
                 {blocker === "limitReached" ? (
                   <>
-                    <p className="notice__title">{once ? p.flow.limitTitleOnce : p.flow.limitTitle}</p>
-                    {usage?.limit !== null && usage && <p>{format(p.flow.limitText, { used: usage.used, limit: usage.limit ?? 0 })}</p>}
+                    <p className="notice__title">{perDocument ? p.flow.limitTitleDocument : once ? p.flow.limitTitleOnce : p.flow.limitTitle}</p>
+                    {!perDocument && usage?.limit !== null && usage && <p>{format(p.flow.limitText, { used: usage.used, limit: usage.limit ?? 0 })}</p>}
                     <div className="portal-actions">
                       <button type="button" className="btn btn--primary btn--sm" onClick={buySingleCheck}>
                         <CardIcon size={16} />

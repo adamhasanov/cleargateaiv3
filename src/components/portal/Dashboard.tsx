@@ -42,8 +42,8 @@ function DashboardBody({ name }: { name: string }) {
         <div className="stat"><span className="stat__label">{t.statTotal}</span><span className="stat__value">{checks.length}</span></div>
         <div className="stat">
           <span className="stat__label">{t.statUsed}</span>
-          <span className="stat__value">{usage.used}<small> / {usage.limit ?? "∞"}</small></span>
-          {usage.limit !== null && (
+          <span className="stat__value">{usage.used}{plan.checkLimitPeriod !== "document" && <small> / {usage.limit ?? "∞"}</small>}</span>
+          {usage.limit !== null && plan.checkLimitPeriod !== "document" && (
             <span className="meter" aria-hidden="true"><span style={{ width: `${Math.min(100, (usage.used / Math.max(usage.limit, 1)) * 100)}%` }} /></span>
           )}
         </div>
@@ -56,7 +56,9 @@ function DashboardBody({ name }: { name: string }) {
           <p className="panel__eyebrow">{t.planCard}</p>
           <p className="panel__title">{dict.portal.plans.names[plan.code]}</p>
           <p className="panel__text">
-            {plan.checkLimitPeriod === "once"
+            {plan.checkLimitPeriod === "document"
+              ? t.payPerDocument
+              : plan.checkLimitPeriod === "once"
               ? t.freeOnce
               : format(t.periodEnds, { date: formatDate(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0), locale) })}
           </p>

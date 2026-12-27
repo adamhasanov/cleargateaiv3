@@ -39,7 +39,7 @@ const portal: PortalDictionary = {
   dashboard: {
     title: "Кабинет", greeting: "Здравствуйте, {name}", subtitle: "Ваши проверки, тариф и использование.",
     newCheck: "Новая проверка", statTotal: "Всего проверок", statUsed: "Использовано в периоде", statRemaining: "Осталось", statCredits: "Оплаченные разовые проверки",
-    unlimited: "без лимита", freeOnce: "Одна бесплатная проверка", periodEnds: "Период заканчивается {date}", planCard: "Ваш тариф", changePlan: "Сменить тариф",
+    unlimited: "без лимита", payPerDocument: "Оплата за документ", freeOnce: "Одна бесплатная проверка", periodEnds: "Период заканчивается {date}", planCard: "Ваш тариф", changePlan: "Сменить тариф",
     recentTitle: "Последние проверки", empty: "Вы ещё не проводили проверок.", emptyCta: "Начать первую проверку",
     colDate: "Дата", colDocuments: "Документы", colResult: "Результат", colRisk: "Риск", open: "Открыть",
     statusProcessing: "Выполняется", statusFailed: "Не завершена", historyNote: "В вашем тарифе видна история за последние {days} дн.",
@@ -51,7 +51,7 @@ const portal: PortalDictionary = {
     monthly: "Помесячно", annual: "За год", perMonth: "/ мес.", perYear: "/ год", perDocument: "/ документ", priceNotSet: "Цена не утверждена",
     current: "Текущий тариф", choose: "Выбрать", renew: "Продлить", free: "0 AZN",
     features: {
-      checksOnce: "{count} бесплатная проверка (однократно)", checks: "{count} проверок документов в месяц", checksUnlimited: "Проверки без лимита", advisor: "AI-консультант по таможне", noAdvisor: "Без консультанта",
+      checksOnce: "{count} бесплатная проверка (однократно)", checks: "{count} проверок документов в месяц", checksPerDocument: "Проверки оплачиваются за документ", checksUnlimited: "Проверки без лимита", advisor: "AI-консультант по таможне", noAdvisor: "Без консультанта",
       risk: "Балл риска отправки", noRisk: "Без балла риска", history: "История за {days} дн.", historyAll: "Полная история",
       users: "{count} пользователей", oneUser: "1 пользователь", reports: "Отчёт для печати", noReports: "Без отчёта",
       support: { community: "Базовая поддержка", email: "Поддержка по e-mail", priority: "Приоритетная поддержка", dedicated: "Персональная поддержка" },
@@ -111,7 +111,7 @@ const portal: PortalDictionary = {
     signInTitle: "Войдите, чтобы проверить документы", signInText: "Проверки сохраняются в аккаунте и учитываются по лимиту вашего тарифа.",
     usageOnce: "Бесплатная проверка: осталось {remaining} из {limit}", limitTitleOnce: "Бесплатная проверка уже использована",
     limitTitle: "Лимит проверок на этот месяц исчерпан", limitText: "Использовано {used} из {limit} проверок.", buyCheck: "Купить одну проверку",
-    upgrade: "Повысить тариф", usage: "Осталось {remaining} из {limit} проверок в периоде", usageUnlimited: "Тариф без лимита", credits: "+ {count} оплаченных проверок",
+    upgrade: "Повысить тариф", usage: "Осталось {remaining} из {limit} проверок в периоде", usagePerDocument: "Каждая проверка оплачивается за документ.", limitTitleDocument: "Оплаченных проверок не осталось", usageUnlimited: "Тариф без лимита", credits: "+ {count} оплаченных проверок",
     viewSaved: "Результат сохранён", openInDashboard: "Открыть в кабинете",
   },
   samples: {
