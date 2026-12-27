@@ -11,8 +11,9 @@ ClearGateAI checks customs trade documents **before submission**. The user uploa
 
 - Next.js (App Router) + TypeScript, deployable on Vercel
 - Plain CSS design system (`src/app/globals.css`), no UI framework
-- Google Gemini (`@google/genai`, default, free AI Studio key) or Anthropic (`@anthropic-ai/sdk`) for document extraction, validated with `zod` (server-side only)
-- Vitest for the rule-engine tests
+- Google Gemini (`@google/genai`, default, free AI Studio key) or Anthropic (`@anthropic-ai/sdk`) for document extraction and the advisor chat; extraction output is validated with `zod` (server-side only)
+- pdf.js and Tesseract for local text extraction / OCR before masking
+- Vitest for tests (rule engine, risk score, masking, demo limits and more)
 
 ## Project structure
 
@@ -22,8 +23,9 @@ ClearGateAI checks customs trade documents **before submission**. The user uploa
 | `src/app/[lang]/check/page.tsx` + `src/components/check/` | Upload → processing → results flow (M-01, M-03) |
 | `src/lib/config/documents.ts` | Accepted formats, size limit, field coverage — **all decision-dependent values in one place** (M-02) |
 | `src/app/api/extract/route.ts` | Receives one document in memory, calls the extraction provider, returns the outcome |
-| `src/lib/extraction/` | Extraction provider interface, Anthropic adapter, outcome mapping (AI extraction component, M-04) |
+| `src/lib/extraction/` | Extraction provider interface, Gemini and Anthropic adapters, outcome mapping (AI extraction component, M-04) |
 | `src/lib/engine/` | Deterministic rule engine + tests (no AI call) |
+| `src/lib/privacy/` | Local text extraction / OCR and masking before any AI call (F9b) |
 | `src/lib/explain.ts` | Template-based explanation and suggested fix (M-05) |
 | `src/i18n/` | Dictionaries (`az` is the default and the source) and locale handling (M-07) |
 | `src/lib/engine/risk.ts` | Shipment Risk Score — deterministic rules, documented in the file, unit-tested |
@@ -41,15 +43,24 @@ This is an MVP simulation. **Sign in and sign up are fake**: any e-mail and pass
 | Feature | Status |
 |---|---|
 | Fake sign-in / sign-up and a one-click "Try without signing up" guest button | Simulated, browser only |
-| Plans Free (1 check in total) / Starter (3 AZN per document) / Premium (60 AZN month, 300 AZN year) / VIP (60 AZN month, 600 AZN year) | Simulated: choosing a plan only changes the limit in this browser, nothing is charged |
+| Plans and prices (see the table below) | Simulated: limits are enforced only in this browser, nothing is charged |
 | Document extraction (pre-AI masking, then AI) and the rule-engine comparison | Real |
 | Shipment Risk Score 0–100 (Low/Medium/High) with reasons | Real, deterministic |
 | AI Customs Advisor (az/ru/en) | Real AI; stateless: the browser sends the conversation and the extracted values, the server stores nothing |
 | Abuse protection | In-memory per-IP rate limits on `/api/extract` and `/api/advisor` (best effort) |
 
+| Plan | Price | Checks | Advisor | History |
+|---|---|---|---|---|
+| Free | 0 | 1 in total | No | 30 days |
+| Starter | 3 AZN per document | each payment adds one check credit; the account stays on its current plan | No (see note) | as the current plan |
+| Premium | 60 AZN month, 300 AZN year | 150 per month | Yes | all |
+| VIP | 60 AZN month, 600 AZN year | 1000 per month | Yes | all |
+
+Note: `src/lib/billing/plans.ts` also gives Starter 30 checks per month and advisor access, and the UI says the advisor is included from Starter, but buying Starter only adds a credit and never switches the plan. Advisor access and check limits are not enforced by the API.
+
 **Shipment Risk Score** (`risk-1`): higher = more problems found in the documents. Mismatch HS code 30 / weight, quantity, price 20 each (+0/+5/+10 for minor/moderate/major spread: <2 %, ≥2 %, ≥10 %); unreadable document +15; field present in fewer than two documents +10; uncertain values (units, gross/net, unreadable number) +8; missing value +5 per document. Capped at 100. Low 0–24, Medium 25–59, High 60–100. It is not an official customs risk assessment, and the AI never sets the number.
 
-**Privacy**: uploaded files are never stored. A saved check holds only the values read from each document and the file names, in the browser. Because there is no server-side account, the demo history is not shared between devices.
+**Privacy**: uploaded files are never stored. A saved check holds only the values read from each document and the file names, in the browser. Because there is no server-side account, the demo history is not shared between devices. Advisor chat is **not masked**: see the privacy section below.
 
 ## Local development
 
@@ -97,6 +108,8 @@ Documents are **never sent to an AI provider**. For every uploaded document the 
 
 Weights, quantities, amounts, HS codes and document numbers are kept. No placeholder→original mapping is created: the check only needs the business fields, so nothing has to be restored. Logs contain error codes only. A PDF without a text layer (a scan saved as PDF) is refused with a request to upload the pages as images, because it cannot be masked without rendering pages.
 
+**The advisor chat is not covered by masking.** The user's messages, the uploaded file names and the values read from the documents are sent to the AI provider as they are.
+
 Verified by tests: `src/lib/privacy/mask.test.ts` (all 12 sample PDFs, rule cases in AZ/RU/EN, OCR of a scanned image, refusal of an image-only PDF) and `src/lib/privacy/outgoing-request.test.ts` (records the real Gemini provider's HTTP requests for all 12 sample PDFs: no file, no sensitive value).
 
 **Limitations:** masking is rule-based. A name with no label, no legal form and not under a party heading, an ID printed without its label, or text garbled by OCR can be missed. A scanned PDF must be uploaded as page images (one image per document slot). Tesseract's language data is downloaded once from the tessdata CDN (no document content is sent) unless `TESSDATA_LANG_PATH` points to a local copy.
@@ -123,11 +136,15 @@ npm run build
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | Yes, for live checks | Free Google AI Studio key for document extraction. Server-side only, never sent to the browser. |
+| `GEMINI_API_KEY` | Yes, for live checks | Free Google AI Studio key for document extraction and the advisor. Server-side only, never sent to the browser. |
 | `CLEARGATE_EXTRACTION_PROVIDER` | No | `gemini` (default) or `anthropic`. |
 | `ANTHROPIC_API_KEY` | Only with `anthropic` | Key for the Anthropic provider. |
-| `CLEARGATE_EXTRACTION_MODEL` | No | Model override. Defaults: `gemini-3.8-flash` / `claude-opus-5-5`. |
-| `NEXT_PUBLIC_HERO_VIDEO_URL` | No | URL of a muted, looping harbor video for the hero. If empty, the slowly drifting still image is used. |
+| `CLEARGATE_EXTRACTION_MODEL` | No | Extraction model override. Defaults: `gemini-3.8-flash` / `claude-opus-5-5`. With Gemini, other Flash models are tried if it is busy or out of quota. |
+| `CLEARGATE_ADVISOR_PROVIDER` | No | `gemini` or `anthropic`. Default: same as extraction. |
+| `CLEARGATE_ADVISOR_MODEL` | No | Advisor model override. Defaults: `gemini-3.6-flash` (then fallbacks) / `claude-sonnet-5-5`. |
+| `TESSDATA_CACHE_DIR` | No | Cache folder for OCR language data. |
+| `TESSDATA_LANG_PATH` | No | Self-hosted URL or folder to load OCR language data from. |
+| `NEXT_PUBLIC_HERO_VIDEO_URL` | No | URL of a different muted, looping video for the hero. If empty, the bundled `public/media/hero-harbor.mp4` is used. |
 | `NEXT_PUBLIC_ENABLE_SAMPLE_DEMO` | No | `true` shows a "sample result" button that runs the rule engine on **prepared, labelled sample values**. Off by default. |
 
 `NEXT_PUBLIC_*` values are compiled into the client bundle at build time. Redeploy after changing them.
@@ -136,24 +153,26 @@ npm run build
 
 1. Import the GitHub repository in Vercel. The framework is detected as **Next.js**. Keep the default build command (`next build`) and output settings.
 2. In **Project → Settings → Environment Variables**, add `GEMINI_API_KEY` (Production, and Preview if wanted). Add the optional variables above if needed.
-3. Deploy. `/` redirects to `/az`. The API route `/api/extract` runs on the Node.js runtime with `maxDuration = 60` s.
+3. Deploy. `/` redirects to `/az`. The API routes `/api/extract` and `/api/advisor` run on the Node.js runtime with `maxDuration = 60` s.
 4. Vercel limits a function request body to 4.5 MB, so uploads are capped at 4 MB per document.
 
 ## Hero background asset
 
-The hero image is stored as base64 text in `assets/hero-harbor.webp.b64` and restored to `public/media/hero-harbor.webp` by `scripts/decode-assets.mjs` before `dev` and `build` (the repository was populated through a text-only API). It is cropped from the design reference and is low resolution. To replace it, put the original high-resolution image at `public/media/hero-harbor.webp`, remove the asset entry from the script and from `.gitignore`, and commit the image. To use a video, host an MP4/WebM and set `NEXT_PUBLIC_HERO_VIDEO_URL`. With `prefers-reduced-motion` enabled, no video or motion is shown.
+The hero plays `public/media/hero-harbor.mp4` with `hero-harbor-poster.jpg` as its poster; set `NEXT_PUBLIC_HERO_VIDEO_URL` to use another video. `public/media/hero-harbor.webp` (the poster used with a custom video) is restored from `assets/hero-harbor.webp.b64` by `scripts/decode-assets.mjs` before `dev` and `build`. With `prefers-reduced-motion` enabled, only the static poster is shown.
 
 ## Privacy note on the free Gemini tier
 
-On Google's free tier, submitted content may be used by Google to improve its products. Masking is not implemented yet, so use **only fictional sample documents** with a free key.
+On Google's free tier, submitted content may be used by Google to improve its products. Document masking is rule-based and can miss details, and the advisor chat is not masked, so use **only fictional data** with a free key.
 
 ## Product rules the code enforces
 
 - AI only reads and extracts. Matching is decided by fixed rules (`src/lib/engine/compare.ts`). Same extracted input → same result.
 - Exact comparison, no tolerance (DEC-07 open). No unit or currency conversion (RG-01 open): different units are shown as "not compared".
 - A missing or unreadable value is never treated as a match. A result with missing data is never shown as clean.
-- No submit function, no document editing, no accounts, no history, no storage. Files live in browser memory and in the memory of one API request only.
-- No risk score, no official HS code check and no masking. These are shown on the landing page as **planned**.
+- No submit function, no document editing, no server-side accounts, database or storage (the demo account and history live in the browser). Files live in browser memory and in the memory of one API request only.
+- The risk score is computed by fixed rules, never by the AI.
+- Only masked document text reaches the extraction provider; if masking cannot be completed, nothing is sent.
+- No check of HS codes against the official list. It is shown on the landing page as **planned**.
 - No accuracy, speed, efficiency, zero-retention or customs-acceptance claims anywhere in the UI.
 
 ## Working assumptions pending team decisions
@@ -169,5 +188,4 @@ On Google's free tier, submitted content may be used by Google to improve its pr
 | DEC-11 explanations | Fixed templates, no AI | `src/lib/explain.ts` |
 | DEC-12 unreadable docs | Result shown as incomplete; failed extraction shows no result | `CheckFlow.tsx` |
 | DEC-14 clean result | Minimal "no mismatch in compared fields" with no-guarantee text | dictionaries |
-| RG-01 extraction basis | Gross weight if printed (else net), document total quantity and total amount | `src/lib/extraction/anthropic.ts` |
-# ClearGate
+| RG-01 extraction basis | Gross weight if printed (else net), document total quantity and total amount | `src/lib/extraction/prompt.ts` |
