@@ -16,8 +16,8 @@ export type SupportLevel = "community" | "email" | "priority" | "dedicated";
 export interface PlanFeatures {
   /** Document checks per month, or in total for a "once" plan. null = no limit. */
   monthlyCheckLimit: number | null;
-  /** "month": the allowance renews every month. "once": a one-time allowance (Free). */
-  checkLimitPeriod: "month" | "once";
+  /** "month": renews every month. "once": a one-time allowance (Free). "document": no allowance, each check is paid (Starter). */
+  checkLimitPeriod: "month" | "once" | "document";
   advisorAccess: boolean;
   riskScoreAccess: boolean;
   /** How far back document history is visible. null = all history. */
@@ -40,7 +40,7 @@ export interface Plan extends PlanFeatures {
 
 const FEATURES: Record<PlanCode, PlanFeatures> = {
   free: { monthlyCheckLimit: 1, checkLimitPeriod: "once", advisorAccess: false, riskScoreAccess: true, historyDays: 30, maxUsers: 1, advancedReports: false, supportLevel: "community" },
-  starter: { monthlyCheckLimit: 30, checkLimitPeriod: "month", advisorAccess: true, riskScoreAccess: true, historyDays: 180, maxUsers: 1, advancedReports: false, supportLevel: "email" },
+  starter: { monthlyCheckLimit: 0, checkLimitPeriod: "document", advisorAccess: true, riskScoreAccess: true, historyDays: 180, maxUsers: 1, advancedReports: false, supportLevel: "email" },
   professional: { monthlyCheckLimit: 150, checkLimitPeriod: "month", advisorAccess: true, riskScoreAccess: true, historyDays: null, maxUsers: 5, advancedReports: true, supportLevel: "priority" },
   business: { monthlyCheckLimit: 1000, checkLimitPeriod: "month", advisorAccess: true, riskScoreAccess: true, historyDays: null, maxUsers: 20, advancedReports: true, supportLevel: "dedicated" },
 };
