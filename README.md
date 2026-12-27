@@ -52,11 +52,11 @@ This is an MVP simulation. **Sign in and sign up are fake**: any e-mail and pass
 | Plan | Price | Checks | Advisor | History |
 |---|---|---|---|---|
 | Free | 0 | 1 in total | No | 30 days |
-| Starter | 3 AZN per document | each payment adds one check credit; the account stays on its current plan | No (see note) | as the current plan |
+| Starter | 3 AZN per document | one per payment | Yes | 180 days |
 | Premium | 60 AZN month, 300 AZN year | 150 per month | Yes | all |
 | VIP | 60 AZN month, 600 AZN year | 1000 per month | Yes | all |
 
-Note: `src/lib/billing/plans.ts` also gives Starter 30 checks per month and advisor access, and the UI says the advisor is included from Starter, but buying Starter only adds a credit and never switches the plan. Advisor access and check limits are not enforced by the API.
+Buying a single check moves a Free account to Starter; an unused free check is kept. Advisor access and check limits are not enforced by the API.
 
 **Shipment Risk Score** (`risk-1`): higher = more problems found in the documents. Mismatch HS code 30 / weight, quantity, price 20 each (+0/+5/+10 for minor/moderate/major spread: <2 %, ≥2 %, ≥10 %); unreadable document +15; field present in fewer than two documents +10; uncertain values (units, gross/net, unreadable number) +8; missing value +5 per document. Capped at 100. Low 0–24, Medium 25–59, High 60–100. It is not an official customs risk assessment, and the AI never sets the number.
 
