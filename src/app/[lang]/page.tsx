@@ -6,6 +6,7 @@ import {
 } from "@/components/Icons";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { AGENT_TEXT } from "@/i18n/agents";
 import { getDictionary, isLocale } from "@/i18n/config";
 
 const BENEFIT_ICONS = [CompareIcon, ShieldIcon, LayersIcon, BriefcaseIcon];
@@ -14,6 +15,7 @@ export default async function LandingPage({ params }: { params: Promise<{ lang: 
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const agents = AGENT_TEXT[lang];
 
   return (
     <>
@@ -73,6 +75,27 @@ export default async function LandingPage({ params }: { params: Promise<{ lang: 
               {dict.nav.startCheck}
               <ArrowRightIcon size={18} />
             </Link>
+          </div>
+        </section>
+
+        <section id="agents" className="section" aria-labelledby="agents-title">
+          <div className="container">
+            <h2 id="agents-title" className="section__title">{agents.title}</h2>
+            <p className="section__intro">{agents.intro}</p>
+            <ol className="steps">
+              {([
+                [agents.reader, agents.readerRole],
+                [agents.matcher, agents.matcherRole],
+                [agents.challenger, agents.challengerRole],
+                [agents.fixer, agents.fixerRole],
+              ] as const).map(([title, text], i) => (
+                <li key={title} className="step">
+                  <span className="step__num" aria-hidden="true">{i + 1}</span>
+                  <h3 className="step__title">{title}</h3>
+                  <p className="step__text">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
