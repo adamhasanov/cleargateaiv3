@@ -29,6 +29,8 @@ export interface DemoCheck {
   risk: RiskScore | null;
   /** Extracted values only (no file content); lets the advisor recompute the result. */
   extractions: DocumentExtraction[];
+  /** The person's final decision. The agents never set it. */
+  decision?: "proceed" | "fix";
 }
 
 export interface DemoMessage {
