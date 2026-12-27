@@ -13,6 +13,7 @@ import { computeRiskScore } from "@/lib/engine/risk";
 import { DOCUMENT_IDS, type CheckResult, type DocumentExtraction, type DocumentId } from "@/lib/engine/types";
 import { withSingleCheck } from "@/lib/client/demo-logic";
 import { SAMPLE_EXTRACTIONS } from "@/lib/sample";
+import { AgentPanel } from "./AgentPanel";
 import { AlertIcon, ArrowRightIcon, CardIcon, ChatIcon, GridIcon, UserIcon } from "../Icons";
 import { FakeCheckout } from "../portal/FakeCheckout";
 import { GuestButton } from "../portal/GuestButton";
@@ -257,6 +258,7 @@ export function CheckFlow() {
           afterSummary={
             <>
               <RiskPanel risk={saved.risk} />
+              <AgentPanel key={saved.id} checkId={saved.id} result={saved.result} extractions={saved.extractions} autoRun />
               <div className="result-actions">
                 {demo?.plan.advisorAccess ? (
                   <Link className="btn btn--primary btn--sm" href={`/${locale}/advisor?check=${saved.id}`}>
