@@ -1,8 +1,8 @@
-import type { Plan } from "@/lib/billing/plans";
+import { getPlan, type Plan, type PlanCode } from "@/lib/billing/plans";
 
 /**
  * Pure rules for the SIMULATED plan limits of the demo (no server, no storage here).
- * Free: one check in total. Paid plans: a monthly allowance (calendar month, local time).
+ * Free: one check in total. Starter: each check is paid for. Premium and VIP: a monthly allowance (calendar month, local time).
  */
 
 export interface Usage {
@@ -22,6 +22,16 @@ export function usageFor(plan: Plan, checks: { createdAt: string }[], now = new 
 export function fundingFor(usage: Usage, credits: number): "plan" | "credit" | null {
   if (usage.remaining === null || usage.remaining > 0) return "plan";
   return credits > 0 ? "credit" : null;
+}
+
+/**
+ * One paid document check. A Free user moves to Starter and keeps the free
+ * check if it is still unused; other plans only gain the credit.
+ */
+export function withSingleCheck<T extends { plan: PlanCode; credits: number; checks: { createdAt: string }[] }>(data: T): T {
+  if (data.plan !== "free") return { ...data, credits: data.credits + 1 };
+  const unusedFree = usageFor(getPlan("free")!, data.checks).remaining ?? 0;
+  return { ...data, plan: "starter", credits: data.credits + 1 + unusedFree };
 }
 
 /** Checks inside the plan's history window, newest first. */
